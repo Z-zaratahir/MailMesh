@@ -675,8 +675,12 @@
 
   function filterCounts() {
     const q = state.searchQuery.trim();
-    // Grouped emails are shown as group cards, not rows, unless the officer is searching
-    const open = state.emails.filter(e => matchesQuery(e, q) && (q !== '' || !e.faqGroup));
+    // Counts reflect every email still waiting, including the 20 grouped ones -
+    // they still need a reply, they're just represented by a group card instead
+    // of a row (see getFilteredList). This keeps the tab badges consistent with
+    // the "Waiting for your reply (N)" heading above them, and with the rule
+    // that removing one email from a group must not change the total count.
+    const open = state.emails.filter(e => matchesQuery(e, q));
     return {
       all: open.length,
       unread: open.filter(e => !e.opened).length,

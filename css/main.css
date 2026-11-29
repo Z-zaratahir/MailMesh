@@ -891,6 +891,12 @@ dialog.dialog-box::backdrop {
   background: var(--ink); color: var(--white); font-size: 13px; font-weight: 400; text-align: left; line-height: 1.35;
 }
 .filter-btn:hover .filter-help, .filter-btn:focus-visible .filter-help { display: block; }
+/* The active tab's description is already shown permanently in #filter-note
+   just below the row, so its own tooltip would only duplicate that text while
+   visually overlapping and obscuring it (confirmed via axe's "needs review"
+   color-contrast flag on #filter-note: the real cause was this overlap, not a
+   contrast problem). Suppress the tooltip on the tab that's already active. */
+.filter-btn[aria-pressed="true"] .filter-help { display: none !important; }
 .filter-note { font-size: 13px; color: var(--muted); margin: -12px 0 20px 0; }
 .search-row { margin-bottom: 16px; }
 .search-label { display: block; font-weight: 700; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
