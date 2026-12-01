@@ -18,7 +18,7 @@
   <div id="preloader" role="status" aria-live="polite" aria-label="Loading MailMesh workspace">
     <div class="preloader-icon-box" aria-hidden="true">M</div>
     <div class="preloader-spinner" aria-hidden="true"></div>
-    <div style="font-size: 14px; letter-spacing: 0.02em;">Loading workspace&hellip;</div>
+    <div style="font-size: var(--fs-sm); letter-spacing: 0.02em;">Loading workspace&hellip;</div>
   </div>
 
   <!-- Accessible Skip Link -->
@@ -50,21 +50,42 @@
   </header>
 
   <!-- Sign-in screen (simulated) -->
-  <main class="login-screen" id="login-screen" aria-labelledby="login-heading">
+  <main class="login-screen" id="login-screen" aria-labelledby="landing-heading">
+    <div class="landing">
+      <section class="landing-hero" aria-label="About MailMesh">
+        <p class="landing-eyebrow">Academic Office &amp; student portal</p>
+        <h1 id="landing-heading" class="landing-title">Opened emails stay in sight until they are <span class="landing-mark">answered</span>.</h1>
+        <p class="landing-lead">MailMesh helps the Academic Office clear every student email it owes a reply to, and shows each student where their email stands.</p>
+
+        <ul class="landing-points">
+          <li><span class="landing-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span><span><strong>Find what is owed.</strong> Opened emails with no reply carry a thick bar and a tag.</span></li>
+          <li><span class="landing-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span><strong>Answer a repeat once.</strong> One reply for every student who asked the same thing.</span></li>
+          <li><span class="landing-icon"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><strong>Students see a status in words.</strong> Not seen, being handled, answered, or closed with a reason.</span></li>
+        </ul>
+
+        <p class="landing-ask" id="landing-ask">Who are you signing in as?</p>
+        <div class="landing-roles" role="group" aria-labelledby="landing-ask">
+          <button type="button" class="btn" data-role-user="admin"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Academic Office</span></button>
+          <button type="button" class="btn btn-secondary" data-role-user="student"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 2 9 2 12 0v-5"></path></svg><span>Student</span></button>
+        </div>
+      </section>
+
     <form class="login-card" id="login-form" novalidate>
       <img class="login-logo-img" src="assets/logo-dark.png" alt="" aria-hidden="true">
-      <h1 id="login-heading">Sign in to MailMesh</h1>
-      <p class="login-sub">Academic Office and student portal</p>
+      <h2 id="login-heading">Sign in to MailMesh</h2>
+      <p class="login-sub">Use the account for your role.</p>
       <div id="login-error" class="error-banner" role="alert" hidden>
         <span>The username or password is not right. Try again.</span>
       </div>
       <label for="login-user" class="login-label">Username</label>
-      <input id="login-user" class="search-input" style="max-width:none" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <input id="login-user" class="search-input" style="max-width:none" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
       <label for="login-pass" class="login-label">Password</label>
-      <input id="login-pass" class="search-input" style="max-width:none" type="password" autocomplete="off">
+      <input id="login-pass" class="search-input" style="max-width:none" type="password" autocomplete="current-password">
+      <label class="login-show"><input type="checkbox" id="login-show"><span>Show password</span></label>
       <button type="submit" class="btn" style="width:100%;justify-content:center;margin-top:20px">Sign in</button>
-      <p class="login-note">Prototype sign-in only. Use <strong>admin</strong> or <strong>student</strong> with password <strong>12345</strong>. Nothing is stored or sent.</p>
+      <p class="login-note"><strong>Demo accounts</strong><br>Academic Office: <strong>admin</strong> &middot; Student: <strong>student</strong><br>Password for both: <strong>12345</strong><br>Prototype only. Nothing is stored or sent.</p>
     </form>
+    </div>
   </main>
 
   <!-- App Shell -->
@@ -95,7 +116,7 @@
         </div>
       </button>
 
-      <div style="margin-top: auto; padding: 14px; background: var(--surface-alt); border-radius: var(--radius-sm); border-left: 3px solid var(--moss); font-size: 13px; color: var(--muted); line-height: 1.4;">
+      <div style="margin-top: auto; padding: 14px; background: var(--surface-alt); border-radius: var(--radius-sm); border-left: 3px solid var(--moss); font-size: var(--fs-xs); color: var(--muted); line-height: 1.4;">
         <strong style="color: var(--ink);">Academic Office Desk</strong><br>
         Resolving or closing student inquiries automatically updates the student portal in real time.
       </div>
@@ -125,7 +146,7 @@
         </div>
       </button>
 
-      <div style="margin-top: auto; padding: 14px; background: var(--surface-alt); border-radius: var(--radius-sm); border-left: 3px solid var(--moss); font-size: 13px; color: var(--muted); line-height: 1.4;">
+      <div style="margin-top: auto; padding: 14px; background: var(--surface-alt); border-radius: var(--radius-sm); border-left: 3px solid var(--moss); font-size: var(--fs-xs); color: var(--muted); line-height: 1.4;">
         <strong style="color: var(--ink);">Student Information</strong><br>
         Logged in as: <strong>Hassan Ali</strong><br>
         Roll No: 22K-4102 (Batch 22)
@@ -142,11 +163,11 @@
           <span id="banner-text">Inquiry successfully resolved.</span>
         </div>
         <div style="display:flex; align-items:center; gap: 8px;">
-          <button type="button" class="btn btn-secondary" id="btn-undo" style="min-height: 36px; padding: 4px 14px; font-size: 13px;">
+          <button type="button" class="btn btn-secondary" id="btn-undo" style="min-height: 36px; padding: 4px 14px; font-size: var(--fs-xs);">
             <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
             <span>Undo Action</span>
           </button>
-          <button type="button" class="btn btn-secondary" id="btn-banner-dismiss" aria-label="Dismiss this message" style="min-height: 36px; min-width: 36px; padding: 4px 10px; font-size: 13px;">
+          <button type="button" class="btn btn-secondary" id="btn-banner-dismiss" aria-label="Dismiss this message" style="min-height: 36px; min-width: 36px; padding: 4px 10px; font-size: var(--fs-xs);">
             <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             <span class="sr-only">Dismiss</span>
           </button>
@@ -165,10 +186,10 @@
   <!-- Accessible Modal Dialog: Close Without Reply (Screen 3) -->
   <dialog id="close-dialog" class="dialog-box" aria-labelledby="dialog-heading" aria-describedby="dialog-desc">
     <div style="margin-bottom: 20px;">
-      <h2 id="dialog-heading" style="font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 6px;">
+      <h2 id="dialog-heading" style="font-weight: 700; color: var(--ink); margin-bottom: 6px;">
         Close without a reply: <span id="dialog-email-subject" style="color: var(--moss);">Section change request</span>
       </h2>
-      <p id="dialog-desc" style="font-size: 14px; color: var(--muted); margin: 0;">
+      <p id="dialog-desc" style="font-size: var(--fs-sm); color: var(--muted); margin: 0;">
         The student will see the official reason you choose, letting them know this inquiry will not be answered via email.
       </p>
     </div>
@@ -181,7 +202,7 @@
 
     <form method="dialog" id="dialog-form">
       <fieldset id="dialog-fieldset" style="border: 2px solid var(--divider); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 24px;">
-        <legend style="font-weight: 700; padding: 0 8px; font-size: 14px; color: var(--ink);">
+        <legend style="font-weight: 700; padding: 0 8px; font-size: var(--fs-sm); color: var(--ink);">
           Reason shown to the student
         </legend>
 
@@ -213,7 +234,7 @@
         <input type="text" id="reason-other-text" class="reply-textarea" style="min-height:0;height:44px;margin:4px 0 0 0;" maxlength="120" placeholder="Write a short reason the student will read" disabled>
       </fieldset>
 
-      <p id="reason-preview" style="font-size:14px;color:var(--ink);background:var(--surface-alt);border-left:4px solid var(--moss);padding:10px 12px;margin:0 0 20px 0;">Choose a reason to see what the student will read.</p>
+      <p id="reason-preview" style="font-size: var(--fs-sm);color:var(--ink);background:var(--surface-alt);border-left:4px solid var(--moss);padding:10px 12px;margin:0 0 20px 0;">Choose a reason to see what the student will read.</p>
 
       <div style="display: flex; justify-content: flex-end; gap: 12px;">
         <button type="button" class="btn btn-secondary" id="btn-dialog-cancel">
@@ -228,10 +249,10 @@
 
   <!-- Accessible Modal Dialog: Confirm Send to all (Screen 4, L-04) -->
   <dialog id="send-all-dialog" class="dialog-box" aria-labelledby="send-all-heading" aria-describedby="send-all-desc">
-    <h2 id="send-all-heading" style="font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 6px;">
+    <h2 id="send-all-heading" style="font-weight: 700; color: var(--ink); margin-bottom: 6px;">
       Send to <span id="send-all-count">9</span> students?
     </h2>
-    <p id="send-all-desc" style="font-size: 14px; color: var(--muted); margin: 0 0 16px 0;">
+    <p id="send-all-desc" style="font-size: var(--fs-sm); color: var(--muted); margin: 0 0 16px 0;">
       This one reply will be sent to each student below. If someone asked something different, cancel and remove them from the group first.
     </p>
     <ul id="send-all-list" class="send-all-list" tabindex="0" aria-label="Students who will receive this reply"></ul>

@@ -18,7 +18,7 @@
   // noise; the visible text next to each one still carries full meaning.
   const ICONS = {
     mail: `<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>`,
-    mailOpen: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="stroke: #6E4FC4;"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6z"></path><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"></path></svg>`,
+    mailOpen: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="stroke: var(--lilac-text);"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6z"></path><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"></path></svg>`,
     faq: `<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
     check: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="stroke: currentColor;"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
     cross: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="stroke: currentColor;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
@@ -140,6 +140,9 @@
     shown: 10,
     faqQuery: '',
     activeFilter: 'all',
+    timeFilter: 'any',
+    helpOpen: false,
+    compose: { subject: 'Question from Hassan Ali (22K-4102)', body: '' },
     searchQuery: '',
     studentQuery: '',
     activeScreen: 'pending', // 'pending', 'email', 'repeat', 'empty', 'student-portal'
@@ -336,6 +339,8 @@
     hideBanner();
     document.body.classList.add('logged-out');
     document.getElementById('login-error').hidden = true;
+    ['login-user', 'login-pass'].forEach(id => { const f = document.getElementById(id); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); });
+    const shw = document.getElementById('login-show'); if (shw) { shw.checked = false; document.getElementById('login-pass').type = 'password'; }
     document.getElementById('login-user').value = prefill || '';
     document.getElementById('login-pass').value = '';
     (prefill ? document.getElementById('login-pass') : document.getElementById('login-user')).focus();
@@ -351,6 +356,7 @@
       const err = document.getElementById('login-error');
       err.hidden = false;
       announce(err.textContent.trim());
+      ['login-user', 'login-pass'].forEach(id => { const f = document.getElementById(id); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'login-error'); });
       document.getElementById('login-pass').value = '';
       document.getElementById('login-pass').focus();
       return;
@@ -359,6 +365,7 @@
     state.searchQuery = '';
     state.studentQuery = '';
     state.activeFilter = 'all';
+    state.timeFilter = 'any';
     document.body.classList.remove('logged-out');
     state.lastScreen = null;
     setRole(role);
@@ -382,13 +389,13 @@
     const st = state.settings;
     dom.screenContainer.innerHTML = `
       <section aria-labelledby="heading-settings">
-        <h1 id="heading-settings" style="font-size: 26px; font-weight: 700; margin-bottom: 6px;">Settings</h1>
-        <p style="color: var(--muted); margin-bottom: 24px; font-size: 15px;">Changes apply to this session of the prototype and are not saved afterwards.</p>
+        <h1 id="heading-settings" style="font-weight: 700; margin-bottom: 6px;">Settings</h1>
+        <p style="color: var(--muted); margin-bottom: 24px; font-size: var(--fs-body);">Changes apply to this session of the prototype and are not saved afterwards.</p>
 
         <div class="settings-card">
           <h2>Account</h2>
           <p style="margin:0 0 4px 0;"><strong>${officer ? 'Academic Office' : 'Hassan Ali'}</strong></p>
-          <p style="margin:0; color: var(--muted); font-size: 14px;">${officer ? 'Staff workspace: reply to, close and group student emails.' : 'Roll no. 22K-4102 · Batch 22 · BS Computer Science'}</p>
+          <p style="margin:0; color: var(--muted); font-size: var(--fs-sm);">${officer ? 'Staff workspace: reply to, close and group student emails.' : 'Roll no. 22K-4102 · Batch 22 · BS Computer Science'}</p>
         </div>
 
         <div class="settings-card">
@@ -397,14 +404,14 @@
           <p style="margin:0 0 10px 0;" id="mail-status">${st.mailConnected
             ? '<span class="status-dot on" aria-hidden="true"></span> Connected. Last checked ' + st.lastSync + '.'
             : '<span class="status-dot" aria-hidden="true"></span> Not connected. ' + (officer ? 'New student emails will not appear.' : 'Your email status will not update.')}</p>
-          <p style="margin:0 0 14px 0; color: var(--muted); font-size: 14px;">${officer
+          <p style="margin:0 0 14px 0; color: var(--muted); font-size: var(--fs-sm);">${officer
             ? 'MailMesh watches this mailbox for opened and unanswered student emails. Only the status is tracked.'
             : 'MailMesh uses your university email to show you where each message you sent stands.'}</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary" id="btn-mail-sync" ${st.mailConnected ? '' : 'disabled'}><span>Check now</span></button>
             <button type="button" class="btn btn-secondary" id="btn-mail-toggle"><span>${st.mailConnected ? 'Disconnect' : 'Connect mailbox'}</span></button>
           </div>
-          <p style="margin:12px 0 0 0; color: var(--muted); font-size: 12.5px;">Prototype: this connection is simulated. No real mailbox is linked.</p>
+          <p style="margin:12px 0 0 0; color: var(--muted); font-size: var(--fs-xs);">Prototype: this connection is simulated. No real mailbox is linked.</p>
         </div>
 
         <div class="settings-card">
@@ -471,14 +478,14 @@
       <section aria-labelledby="heading-student-portal">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 24px; flex-wrap:wrap; gap: 16px;">
           <div>
-            <h1 id="heading-student-portal" style="font-size: 26px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">
+            <h1 id="heading-student-portal" style="font-weight: 700; color: var(--ink); margin-bottom: 4px;">
               My Submitted Inquiries &amp; Status
             </h1>
-            <p style="color: var(--muted); font-size: 14px;">
+            <p style="color: var(--muted); font-size: var(--fs-sm);">
               Student: <strong style="color: var(--ink);">Hassan Ali (22K-4102)</strong> &bull; Batch 22 (BS Computer Science)
             </p>
           </div>
-          <button type="button" class="btn btn-secondary" id="btn-switch-to-office" style="font-size: 13px;">
+          <button type="button" class="btn btn-secondary" id="btn-switch-to-office" style="font-size: var(--fs-xs);">
             ${ICONS.user}
             <span>Switch back to Academic Office</span>
           </button>
@@ -486,8 +493,8 @@
 
         <div class="student-portal-container">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; border-bottom: 1px solid var(--divider); padding-bottom: 10px;">
-            <span style="font-size: 15px; font-weight: 700;">Active Requests (${state.studentInquiries.length})</span>
-            <span style="font-size: 13px; color: var(--muted);">Status updates synchronized with Academic Office</span>
+            <span style="font-size: var(--fs-body); font-weight: 700;">Active Requests (${state.studentInquiries.length})</span>
+            <span style="font-size: var(--fs-xs); color: var(--muted);">Status updates synchronized with Academic Office</span>
           </div>
 
           <div class="search-row">
@@ -497,16 +504,24 @@
             <p id="student-search-status" class="search-status" role="status">${studentList.length} of ${state.studentInquiries.length} requests shown</p>
           </div>
 
+          <div class="legend" role="group" aria-label="What each status means">
+            <span class="legend-title">Key</span>
+            <span class="legend-item">${ICONS.circleDot}<span>Waiting: not opened yet</span></span>
+            <span class="legend-item">${ICONS.mailOpen}<span>Under review: opened, no reply yet</span></span>
+            <span class="legend-item">${ICONS.check}<span>Answered</span></span>
+            <span class="legend-item">${ICONS.cross}<span>Closed, with a reason</span></span>
+          </div>
+
           <div>
             ${studentList.length === 0 ? '<p style="padding: 24px; text-align: center; color: var(--muted);">No requests match your search.</p>' : ''}
             ${studentList.map(item => `
               <article class="student-inquiry-row">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap: 10px; margin-bottom: 8px;">
                   <div>
-                    <h2 style="font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 2px;">
+                    <h2 style="font-weight: 700; color: var(--ink); margin-bottom: 2px;">
                       ${item.subject}
                     </h2>
-                    <span style="font-size: 13px; color: var(--muted);">Submitted: ${item.submittedDate}</span>
+                    <span style="font-size: var(--fs-xs); color: var(--muted);">Submitted: ${item.submittedDate}</span>
                   </div>
 
                   <span class="chip chip-${item.statusClass}">
@@ -602,7 +617,7 @@
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap: 10px; margin-bottom: 6px;">
-          <h1 id="heading-student-inquiry" style="font-size: 24px; font-weight: 700; color: var(--ink); margin: 0;">
+          <h1 id="heading-student-inquiry" style="font-weight: 700; color: var(--ink); margin: 0;">
             ${item.subject}
           </h1>
           <span class="chip chip-${item.statusClass}">
@@ -610,13 +625,13 @@
             <span>${item.statusLabel}</span>
           </span>
         </div>
-        <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">Submitted: ${item.submittedDate}</p>
+        <p style="color: var(--muted); font-size: var(--fs-sm); margin-bottom: 24px;">Submitted: ${item.submittedDate}</p>
 
         <div class="student-portal-container" style="margin-bottom: 20px;">
-          <h2 style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Your message</h2>
+          <h2 style="font-weight: 700; margin-bottom: 10px;">Your message</h2>
           ${original
-            ? `<div style="white-space: pre-line; color: var(--ink); font-size: 14.5px; line-height: 1.6;">${original.content}</div>`
-            : `<p style="color: var(--muted); font-size: 14px;">The original wording isn't stored for this demo request, but its current status is shown above.</p>`}
+            ? `<div style="white-space: pre-line; color: var(--ink); font-size: var(--fs-sm); line-height: 1.6;">${original.content}</div>`
+            : `<p style="color: var(--muted); font-size: var(--fs-sm);">The original wording isn't stored for this demo request, but its current status is shown above.</p>`}
         </div>
 
         ${item.officeReply ? `
@@ -634,7 +649,7 @@
         ` : ''}
 
         ${!item.officeReply && !item.closeReason ? `
-          <p style="color: var(--muted); font-size: 14px;">No reply yet. The Academic Office has not responded to this request.</p>
+          <p style="color: var(--muted); font-size: var(--fs-sm);">No reply yet. The Academic Office has not responded to this request.</p>
         ` : ''}
       </section>
     `;
@@ -667,10 +682,27 @@
     if (m) { let h = parseInt(m[1], 10) % 12 + (m[3] === 'pm' ? 12 : 0); return Math.max(0.1, 15 - (h + parseInt(m[2], 10) / 60)); }
     return 0.1;
   }
+  // Time filter ("Received"): how recent an email must be to be listed
+  const TIME_OPTIONS = [
+    { value: 'any', label: 'Any time', hours: Infinity },
+    { value: '24', label: 'Last 24 hours', hours: 24 },
+    { value: '72', label: 'Last 3 days', hours: 72 },
+    { value: '168', label: 'Last 7 days', hours: 168 }
+  ];
+  function timeLabel() { return (TIME_OPTIONS.find(o => o.value === state.timeFilter) || TIME_OPTIONS[0]).label; }
+  function inTime(e) {
+    const o = TIME_OPTIONS.find(t => t.value === state.timeFilter) || TIME_OPTIONS[0];
+    return ageHours(e) <= o.hours;
+  }
+  // Opened emails with no reply are what the officer owes, so they are listed first;
+  // the chosen sort order applies inside each group.
   function sortList(arr) {
-    const out = arr.slice();
-    out.sort((x, y) => state.sort === 'new' ? ageHours(x) - ageHours(y) : ageHours(y) - ageHours(x));
-    return out;
+    const cmp = (x, y) => state.sort === 'new' ? ageHours(x) - ageHours(y) : ageHours(y) - ageHours(x);
+    const history = state.activeFilter === 'closed' || state.activeFilter === 'answered';
+    const owed = e => !history && e.opened && e.statusClass === 'opened';
+    const first = arr.filter(owed).sort(cmp);
+    const rest = arr.filter(e => !owed(e)).sort(cmp);
+    return first.concat(rest);
   }
 
   function filterCounts() {
@@ -680,14 +712,14 @@
     // of a row (see getFilteredList). This keeps the tab badges consistent with
     // the "Waiting for your reply (N)" heading above them, and with the rule
     // that removing one email from a group must not change the total count.
-    const open = state.emails.filter(e => matchesQuery(e, q));
+    const open = state.emails.filter(e => matchesQuery(e, q) && inTime(e));
     return {
       all: open.length,
       unread: open.filter(e => !e.opened).length,
       opened: open.filter(e => e.opened && e.statusClass === 'opened').length,
       urgent: open.filter(e => e.urgent || e.followup).length,
-      answered: state.answeredEmails.filter(e => matchesQuery(e, q)).length, // L-11
-      closed: state.closedEmails.filter(e => matchesQuery(e, q)).length
+      answered: state.answeredEmails.filter(e => matchesQuery(e, q) && inTime(e)).length, // L-11
+      closed: state.closedEmails.filter(e => matchesQuery(e, q) && inTime(e)).length
     };
   }
 
@@ -707,19 +739,20 @@
     const historySource = state.activeFilter === 'closed' ? state.closedEmails
       : state.activeFilter === 'answered' ? state.answeredEmails // L-11
       : null;
-    const list = sortList(historySource ? historySource.filter(e => matchesQuery(e, q)) : getFilteredList());
+    const list = sortList(historySource ? historySource.filter(e => matchesQuery(e, q) && inTime(e)) : getFilteredList());
     const visible = list.slice(0, state.shown);
     const openedCount = state.emails.filter(e => e.opened).length;
     const counts = filterCounts();
     const searching = state.searchQuery.trim() !== '';
+    const groupedCount = state.faqGroups.reduce((n, g) => n + g.questions.length, 0);
 
     let html = `
       <section aria-labelledby="heading-pending">
-        <h1 id="heading-pending" style="font-size: 26px; font-weight: 700; margin-bottom: 6px;">
+        <h1 id="heading-pending" style="font-weight: 700; margin-bottom: 6px;">
           Waiting for your reply (${state.emails.length})
         </h1>
-        <p style="color: var(--muted); margin-bottom: 24px; font-size: 15px;">
-          <strong style="color: var(--ink);">${openedCount}</strong> of these you have already opened (marked with a thick bar on the left). ${state.sort === 'wait' ? 'Longest waiting first.' : 'Newest first.'}
+        <p style="color: var(--muted); margin-bottom: 24px; font-size: var(--fs-body);">
+          <strong style="color: var(--ink);">${openedCount}</strong> of these you have already opened (marked with a thick bar on the left). Opened ones are listed first, then ${state.sort === 'wait' ? 'the longest waiting' : 'the newest'}.
         </p>
 
         <!-- L-18: search -->
@@ -741,6 +774,18 @@
             <ul id="sort-list" class="dd-list" role="listbox" aria-labelledby="sort-label" tabindex="-1" hidden>
               <li role="option" id="sort-opt-wait" data-value="wait" aria-selected="${state.sort === 'wait'}">Longest waiting first</li>
               <li role="option" id="sort-opt-new" data-value="new" aria-selected="${state.sort === 'new'}">Newest first</li>
+            </ul>
+          </div>
+        </div>
+        <div class="sort-box">
+          <span id="tf-label" class="search-label">Received</span>
+          <div class="dd">
+            <button type="button" id="tf-btn" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tf-label tf-btn">
+              <span>${timeLabel()}</span>
+              <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <ul id="tf-list" class="dd-list" role="listbox" aria-labelledby="tf-label" tabindex="-1" hidden>
+              ${TIME_OPTIONS.map(o => `<li role="option" id="tf-opt-${o.value}" data-value="${o.value}" aria-selected="${state.timeFilter === o.value}">${o.label}</li>`).join('')}
             </ul>
           </div>
         </div>
@@ -774,35 +819,49 @@
           </button>
         </div>
 
-        <p class="filter-note" id="filter-note">${{all: 'Every email still waiting', unread: 'Emails you have not opened yet', opened: 'Opened but not answered yet', urgent: 'Marked urgent, or the student wrote again', answered: 'You replied; kept here so it is never lost from view', closed: 'Closed with a reason, no reply sent'}[state.activeFilter]}</p>
+        <div class="filter-note-row">
+          <p class="filter-note" id="filter-note">${{all: 'Every email still waiting', unread: 'Emails you have not opened yet', opened: 'Opened but not answered yet', urgent: 'Marked urgent, or the student wrote again', answered: 'You replied; kept here so it is never lost from view', closed: 'Closed with a reason, no reply sent'}[state.activeFilter]}${state.timeFilter !== 'any' ? ' \u00b7 received in the ' + timeLabel().toLowerCase() : ''}</p>
+          <button type="button" class="info-btn" id="btn-tab-help" aria-expanded="${state.helpOpen ? 'true' : 'false'}" aria-controls="tab-help" aria-label="What do these tabs mean?">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          </button>
+        </div>
+        <div class="tab-help" id="tab-help" role="region" aria-label="What the tabs mean" ${state.helpOpen ? '' : 'hidden'}>
+          <dl>
+            <div><dt>All</dt><dd>Every email still waiting</dd></div>
+            <div><dt>Not opened</dt><dd>Emails you have not opened yet</dd></div>
+            <div><dt>Opened, no reply</dt><dd>Opened but not answered yet</dd></div>
+            <div><dt>Urgent or follow-up</dt><dd>Marked urgent, or the student wrote again</dd></div>
+            <div><dt>Answered</dt><dd>You replied; kept here so it is never lost from view</dd></div>
+            <div><dt>Closed</dt><dd>Closed with a reason, no reply sent</dd></div>
+          </dl>
+        </div>
 
-        <!-- Repeated Question Highlight: one card per group -->
-        ${state.faqGroups.length > 0 && state.activeFilter !== 'closed' && state.activeFilter !== 'answered' && !searching ? state.faqGroups.map(g => `
-          <div class="repeated-group-card" role="region" aria-label="Grouped frequent questions: ${g.short}">
-            <div>
-              <span class="repeated-tag">
-                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                Repeated question
-              </span>
-              <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">
-                Same question from ${g.questions.length} students
-              </h2>
-              <p style="color: var(--ink-secondary); margin: 0; font-size: 14px;">
-                \u201c${g.short}\u201d &bull; Already answered in ${g.where}.
-              </p>
-            </div>
-            <button type="button" class="btn btn-goto-group" data-group="${g.id}" aria-label="Review and answer all at once: ${g.short}">
-              <span>Review and answer all at once</span>
-            </button>
+        <div class="legend" role="group" aria-label="Key to the list">
+          <span class="legend-title">Key</span>
+          <span class="legend-item"><span class="legend-bar" aria-hidden="true"></span>${ICONS.mailOpen}<span>Opened, no reply</span></span>
+          <span class="legend-item">${ICONS.circleDot}<span>Not opened</span></span>
+          <span class="legend-item">${ICONS.check}<span>Answered</span></span>
+          <span class="legend-item">${ICONS.cross}<span>Closed with a reason</span></span>
+        </div>
+
+        <!-- Repeated questions: one slim strip, so the emails you owe stay at the top of the screen -->
+        ${state.faqGroups.length > 0 && state.activeFilter !== 'closed' && state.activeFilter !== 'answered' && !searching ? `
+          <div class="repeat-strip" role="region" aria-label="Repeated questions">
+            <span class="repeated-tag">
+              <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Repeated questions
+            </span>
+            <p class="repeat-strip-text"><strong>${groupedCount} emails</strong> ask the same ${state.faqGroups.length} questions. Answer each group once.</p>
+            <button type="button" class="btn btn-secondary btn-goto-groups"><span>Review repeated questions</span></button>
           </div>
-        `).join('') : ''}
+        ` : ''}
 
         <!-- Email List Table -->
         <div class="email-table" role="region" aria-label="Email inbox list">
           ${visible.length > 0 ? visible.map(e => `
             <article class="email-item ${e.opened ? 'is-opened' : ''}">
               <div>
-                <div style="font-weight: 700; font-size: 16px; color: var(--ink);">
+                <div style="font-weight: 700; font-size: var(--fs-body); color: var(--ink);">
                   ${e.subject}
                 </div>
                 <div class="email-meta-info">
@@ -816,8 +875,8 @@
                   ${e.statusClass === 'opened' ? ICONS.mailOpen : (e.statusClass === 'answered' ? ICONS.check : (e.statusClass === 'closed' ? ICONS.cross : ICONS.circleDot))}
                   <span>${e.status}</span>
                 </span>
-                ${e.closeReason ? `<div style="font-size: 12.5px; color: var(--muted); margin-top: 4px;">Reason: "${e.closeReason}"</div>` : ''}
-                ${e.replyText ? `<div style="font-size: 12.5px; color: var(--muted); margin-top: 4px;">You replied: "${e.replyText.length > 60 ? e.replyText.slice(0, 60) + '…' : e.replyText}"</div>` : ''}
+                ${e.closeReason ? `<div style="font-size: var(--fs-xs); color: var(--muted); margin-top: 4px;">Reason: "${e.closeReason}"</div>` : ''}
+                ${e.replyText ? `<div style="font-size: var(--fs-xs); color: var(--muted); margin-top: 4px;">You replied: "${e.replyText.length > 60 ? e.replyText.slice(0, 60) + '…' : e.replyText}"</div>` : ''}
               </div>
 
               <div>
@@ -870,41 +929,51 @@
 
     // Event Bindings
     const searchInput = document.getElementById('email-search');
-    // Sort dropdown (custom listbox so it matches the theme)
-    const sortBtn = document.getElementById('sort-btn');
-    const sortMenu = document.getElementById('sort-list');
-    const sortOpts = Array.from(sortMenu.querySelectorAll('[role=option]'));
-    let sortActive = sortOpts.findIndex(o => o.dataset.value === state.sort);
-    const setActive = i => {
-      sortActive = (i + sortOpts.length) % sortOpts.length;
-      sortOpts.forEach((o, k) => o.classList.toggle('is-active', k === sortActive));
-      sortMenu.setAttribute('aria-activedescendant', sortOpts[sortActive].id);
-    };
-    const openSort = () => { sortMenu.hidden = false; sortBtn.setAttribute('aria-expanded', 'true'); setActive(sortActive); sortMenu.focus(); };
-    const closeSort = (refocus) => { sortMenu.hidden = true; sortBtn.setAttribute('aria-expanded', 'false'); if (refocus) sortBtn.focus(); };
-    const chooseSort = i => {
-      const v = sortOpts[i].dataset.value;
-      closeSort(false);
-      if (v !== state.sort) {
-        state.sort = v; state.shown = PAGE_SIZE;
-        renderPendingScreen();
-        announce('Sorted: ' + (v === 'wait' ? 'longest waiting first' : 'newest first'));
-      }
+    // Themed dropdowns (custom listbox so they match the theme): Sort by, Received
+    function bindDropdown(btnId, menuId, current, onPick) {
+      const btn = document.getElementById(btnId);
+      const menu = document.getElementById(menuId);
+      const opts = Array.from(menu.querySelectorAll('[role=option]'));
+      let active = Math.max(0, opts.findIndex(o => o.dataset.value === current));
+      const setActive = i => {
+        active = (i + opts.length) % opts.length;
+        opts.forEach((o, k) => o.classList.toggle('is-active', k === active));
+        menu.setAttribute('aria-activedescendant', opts[active].id);
+      };
+      const open = () => { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); setActive(active); menu.focus(); };
+      const close = refocus => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus(); };
+      const choose = i => {
+        const v = opts[i].dataset.value;
+        close(false);
+        if (v !== current) { onPick(v); }
+        document.getElementById(btnId).focus();
+      };
+      btn.addEventListener('click', () => { menu.hidden ? open() : close(true); });
+      btn.addEventListener('keydown', ev => { if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); open(); } });
+      opts.forEach((o, i) => { o.addEventListener('click', () => choose(i)); o.addEventListener('mousemove', () => setActive(i)); });
+      menu.addEventListener('keydown', ev => {
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(active + 1); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(active - 1); }
+        else if (ev.key === 'Home') { ev.preventDefault(); setActive(0); }
+        else if (ev.key === 'End') { ev.preventDefault(); setActive(opts.length - 1); }
+        else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); choose(active); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(true); }
+        else if (ev.key === 'Tab') { close(false); }
+      });
+      menu.addEventListener('blur', () => { setTimeout(() => { if (!menu.hidden && document.activeElement !== btn) close(false); }, 120); });
+    }
+    bindDropdown('sort-btn', 'sort-list', state.sort, v => {
+      state.sort = v; state.shown = PAGE_SIZE;
+      renderPendingScreen();
+      announce('Sorted: ' + (v === 'wait' ? 'longest waiting first' : 'newest first'));
       document.getElementById('sort-btn').focus();
-    };
-    sortBtn.addEventListener('click', () => { sortMenu.hidden ? openSort() : closeSort(true); });
-    sortBtn.addEventListener('keydown', ev => { if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); openSort(); } });
-    sortOpts.forEach((o, i) => { o.addEventListener('click', () => chooseSort(i)); o.addEventListener('mousemove', () => setActive(i)); });
-    sortMenu.addEventListener('keydown', ev => {
-      if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(sortActive + 1); }
-      else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(sortActive - 1); }
-      else if (ev.key === 'Home') { ev.preventDefault(); setActive(0); }
-      else if (ev.key === 'End') { ev.preventDefault(); setActive(sortOpts.length - 1); }
-      else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); chooseSort(sortActive); }
-      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeSort(true); }
-      else if (ev.key === 'Tab') { closeSort(false); }
     });
-    sortMenu.addEventListener('blur', () => { setTimeout(() => { if (!sortMenu.hidden && document.activeElement !== sortBtn) closeSort(false); }, 120); });
+    bindDropdown('tf-btn', 'tf-list', state.timeFilter, v => {
+      state.timeFilter = v; state.shown = PAGE_SIZE;
+      renderPendingScreen();
+      announce('Showing emails received: ' + timeLabel());
+      document.getElementById('tf-btn').focus();
+    });
     const moreBtn = document.getElementById('btn-show-more');
     if (moreBtn) moreBtn.addEventListener('click', () => {
       const before = state.shown;
@@ -947,6 +1016,13 @@
         renderRepeatScreen(btn.dataset.group);
       });
     });
+    const helpBtn = document.getElementById('btn-tab-help');
+    if (helpBtn) helpBtn.addEventListener('click', () => {
+      state.helpOpen = !state.helpOpen;
+      document.getElementById('tab-help').hidden = !state.helpOpen;
+      helpBtn.setAttribute('aria-expanded', String(state.helpOpen));
+    });
+    document.querySelectorAll('.btn-goto-groups').forEach(btn => btn.addEventListener('click', () => { renderGroupsScreen(); }));
   }
 
   // L-11: bring a closed email back into the live inbox
@@ -976,7 +1052,7 @@
   function getFilteredList() {
     const q = state.searchQuery.trim();
     return state.emails.filter(e => {
-      if (!matchesQuery(e, q)) return false;
+      if (!matchesQuery(e, q) || !inTime(e)) return false;
       // Grouped emails appear as group cards above the list, so hide them here (search still finds them)
       if (e.faqGroup && q === '') return false;
       if (state.activeFilter === 'unread') return !e.opened;
@@ -1030,10 +1106,10 @@
         <div class="card-panel">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 8px; flex-wrap:wrap; gap: 12px;">
             <div>
-              <h1 id="heading-email" style="font-size: 22px; font-weight: 700; margin-bottom: 4px;">
+              <h1 id="heading-email" style="font-weight: 700; margin-bottom: 4px;">
                 ${email.subject}
               </h1>
-              <p style="color: var(--muted); margin: 0; font-size: 14px;">
+              <p style="color: var(--muted); margin: 0; font-size: var(--fs-sm);">
                 From <strong>${email.student}</strong> (${email.rollNo}) &bull; ${email.batch} &bull; Received ${email.received}
               </p>
             </div>
@@ -1045,7 +1121,7 @@
 
           <!-- Email Message Body -->
           <div class="email-body-panel" role="article" aria-label="Student email text">
-            <div style="font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--divider); padding-bottom: 8px; margin-bottom: 12px; display:flex; justify-content:space-between;">
+            <div style="font-size: var(--fs-xs); color: var(--muted); border-bottom: 1px solid var(--divider); padding-bottom: 8px; margin-bottom: 12px; display:flex; justify-content:space-between;">
               <span><strong>From:</strong> ${email.student} &lt;${email.rollNo.toLowerCase()}@nu.edu.pk&gt;</span>
               <span><strong>Verified Student</strong></span>
             </div>
@@ -1057,10 +1133,10 @@
           <!-- Reply Composer with Starter Draft -->
           <form onsubmit="return false;">
             <div class="composer-starter-tip">
-              <label for="reply-box" style="font-weight: 700; font-size: 15px; color: var(--ink);">
+              <label for="reply-box" style="font-weight: 700; font-size: var(--fs-body); color: var(--ink);">
                 Your reply
               </label>
-              <button type="button" class="btn-link" id="btn-toggle-draft" style="font-size: 13px; text-decoration: underline;">
+              <button type="button" class="btn-link" id="btn-toggle-draft" style="font-size: var(--fs-xs); text-decoration: underline;">
                 ${ICONS.clear}
                 <span>Insert suggested reply</span>
               </button>
@@ -1073,7 +1149,7 @@
               placeholder="Type your official response to the student here..."
             ></textarea>
             
-            <p id="reply-hint" style="color: var(--muted); font-size: 14px; margin-bottom: 20px;">
+            <p id="reply-hint" style="color: var(--muted); font-size: var(--fs-sm); margin-bottom: 20px;">
               Send turns on once you write a reply or insert the suggested one. To close this email without answering, use "Close without reply" instead; the student will be shown your reason.
             </p>
 
@@ -1354,12 +1430,12 @@
         <div class="batch-hero-card">
           <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 6px;">
             <span class="step-pill-badge" style="background-color: var(--moss);">Batch Processor</span>
-            <span style="font-size: 13px; font-weight: 700; color: var(--lilac-text);">FAQ Group Resolution</span>
+            <span style="font-size: var(--fs-xs); font-weight: 700; color: var(--lilac-text);">FAQ Group Resolution</span>
           </div>
-          <h1 id="heading-repeat" style="font-size: 24px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">
+          <h1 id="heading-repeat" style="font-weight: 700; margin-bottom: 4px; color: var(--ink);">
             Same question from ${count} students
           </h1>
-          <p style="color: var(--muted); margin: 0; font-size: 15px;">
+          <p style="color: var(--muted); margin: 0; font-size: var(--fs-body);">
             Inquiry Topic: <strong>\u201c${group.topic}\u201d</strong>
           </p>
         </div>
@@ -1369,12 +1445,12 @@
           <div class="step-card">
             <div class="step-card-header">
               <span class="step-pill-badge">Step 1</span>
-              <h2 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--ink);">
+              <h2 style="font-weight: 700; margin: 0; color: var(--ink);">
                 Check these are the same question
               </h2>
             </div>
             <div class="step-card-body">
-              <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
+              <p style="font-size: var(--fs-xs); color: var(--muted); margin-bottom: 16px;">
                 If an inquiry asks something different, remove it to return it to your individual inbox queue.
               </p>
               <div>
@@ -1386,7 +1462,7 @@
                       <span class="faq-q-subject">${d.subject}</span>
                       <span class="faq-q-first">${d.firstLine}</span>
                     </div>
-                    <button type="button" class="btn btn-secondary btn-remove-match" data-index="${i}" aria-label="Remove from this group: ${d.subject}" style="min-height: 36px; padding: 4px 12px; font-size: 12px;">
+                    <button type="button" class="btn btn-secondary btn-remove-match" data-index="${i}" aria-label="Remove from this group: ${d.subject}" style="min-height: 36px; padding: 4px 12px; font-size: var(--fs-xs);">
                       ${ICONS.cross}
                       <span>Remove from this group</span>
                     </button>
@@ -1404,7 +1480,7 @@
                     <div class="faq-q-text">
                       <span class="faq-q-subject">${d.subject}</span>
                     </div>
-                    <button type="button" class="btn btn-secondary btn-restore-match" data-emailid="${r.emailId}" aria-label="Add back to this group: ${d.subject}" style="min-height: 36px; padding: 4px 12px; font-size: 12px;">
+                    <button type="button" class="btn btn-secondary btn-restore-match" data-emailid="${r.emailId}" aria-label="Add back to this group: ${d.subject}" style="min-height: 36px; padding: 4px 12px; font-size: var(--fs-xs);">
                       ${ICONS.undo}
                       <span>Add back to group</span>
                     </button>
@@ -1420,7 +1496,7 @@
             <div class="step-card">
               <div class="step-card-header">
                 <span class="step-pill-badge">Step 2</span>
-                <h2 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--ink);">
+                <h2 style="font-weight: 700; margin: 0; color: var(--ink);">
                   Where it is already answered
                 </h2>
               </div>
@@ -1437,18 +1513,18 @@
               <div class="step-card-header" style="justify-content:space-between;">
                 <div style="display:flex; align-items:center; gap: 10px;">
                   <span class="step-pill-badge">Step 3</span>
-                  <h2 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--ink);">
+                  <h2 style="font-weight: 700; margin: 0; color: var(--ink);">
                     One reply for everyone
                   </h2>
                 </div>
-                <button type="button" class="btn-link" id="btn-clear-broadcast" style="font-size: 13px; text-decoration: underline;">
+                <button type="button" class="btn-link" id="btn-clear-broadcast" style="font-size: var(--fs-xs); text-decoration: underline;">
                   <span id="clear-broadcast-icon">${ICONS.clear}</span>
                   <span id="clear-broadcast-label">Clear text and write my own</span>
                 </button>
               </div>
               <div class="step-card-body">
                 <p class="shared-summary" id="shared-summary">All ${count} students are asking: <strong>\u201c${group.topic}\u201d</strong></p>
-                <label for="broadcast-reply" style="display:block; font-weight: 700; margin-bottom: 6px; font-size: 14px; color: var(--ink);">
+                <label for="broadcast-reply" style="display:block; font-weight: 700; margin-bottom: 6px; font-size: var(--fs-sm); color: var(--ink);">
                   Reply sent to each student in this batch:
                 </label>
                 <textarea 
@@ -1606,13 +1682,13 @@
     const gs = state.faqGroups;
     dom.screenContainer.innerHTML = `
       <section aria-labelledby="heading-groups">
-        <h1 id="heading-groups" style="font-size: 26px; font-weight: 700; margin-bottom: 6px;">Repeated questions (${gs.length})</h1>
-        <p style="color: var(--muted); margin-bottom: 24px; font-size: 15px;">Emails that ask the same thing. Answer each group once.</p>
+        <h1 id="heading-groups" style="font-weight: 700; margin-bottom: 6px;">Repeated questions (${gs.length})</h1>
+        <p style="color: var(--muted); margin-bottom: 24px; font-size: var(--fs-body);">Emails that ask the same thing. Answer each group once.</p>
         ${gs.length === 0 ? '<p style="padding: 24px 0; color: var(--muted);">No repeated questions right now.</p>' : gs.map(g => `
           <div class="repeated-group-card" role="region" aria-label="${g.short}">
             <div>
-              <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">${g.short}</h2>
-              <p style="color: var(--muted); margin: 0; font-size: 14px;">${g.questions.length} students &bull; Already answered in ${g.where}.</p>
+              <h2 style="font-weight: 700; margin-bottom: 4px;">${g.short}</h2>
+              <p style="color: var(--muted); margin: 0; font-size: var(--fs-sm);">${g.questions.length} students &bull; Already answered in ${g.where}.</p>
             </div>
             <button type="button" class="btn btn-goto-group" data-group="${g.id}" aria-label="Review and answer all at once: ${g.short}"><span>Review and answer all at once</span></button>
           </div>`).join('')}
@@ -1623,6 +1699,99 @@
   }
 
   // --- STUDENT: CAMPUS FAQS ---
+  // Way out of the FAQ page: opens the student's own email app with a ready-to-send message.
+  // The address is the prototype's placeholder office address; swap in the real one before use.
+  const OFFICE_EMAIL = 'academic.office@nu.edu.pk';
+  function officeMailtoLink() {
+    const subject = 'Question from Hassan Ali (22K-4102)';
+    const body = 'Dear Academic Office,\n\n[Write your question here]\n\nRegards,\nHassan Ali\n22K-4102, Batch 22';
+    return 'mailto:' + OFFICE_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+  function officeMailButton() {
+    return `<button type="button" class="btn btn-compose">${ICONS.send}<span>Write to the Academic Office</span></button>`;
+  }
+
+  // --- STUDENT: WRITE TO THE OFFICE (simulated mail window, nothing is really sent) ---
+  function renderStudentComposeScreen() {
+    hideBanner();
+    state.activeScreen = 'student-compose'; onScreen('student-compose'); markNav('nav-student-faqs');
+    const d = state.compose;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    dom.screenContainer.innerHTML = `
+      <section aria-labelledby="heading-compose">
+        <div style="margin-bottom: 16px;">
+          <a href="#" class="btn-link" id="btn-back-faqs">${ICONS.back}<span>Back to Campus FAQs</span></a>
+        </div>
+        <h1 id="heading-compose">Write to the Academic Office</h1>
+        <p style="color: var(--muted); margin: 4px 0 20px 0;">Check the FAQs first. If your question is not there, send it here.</p>
+
+        <div class="mail-window">
+          <div class="mail-window-bar">
+            <strong>New message</strong>
+            <span class="mail-sim-tag">Simulated mail window. Nothing is really sent.</span>
+          </div>
+          <form id="compose-form" class="mail-window-body" onsubmit="return false;">
+            <div class="mail-row"><span class="mail-row-label">From</span><span>22k-4102@nu.edu.pk</span></div>
+            <div class="mail-row"><span class="mail-row-label">To</span><span>${OFFICE_EMAIL}</span></div>
+            <label for="compose-subject" class="login-label" style="margin-top: 14px;">Subject</label>
+            <input id="compose-subject" class="search-input" style="max-width:none" type="text" value="${esc(d.subject)}" autocomplete="off">
+            <label for="compose-body" class="login-label">Your question</label>
+            <textarea id="compose-body" class="reply-textarea" rows="6" placeholder="Write what you need. Add the course, date and your roll number if they matter.">${esc(d.body)}</textarea>
+            <p class="mail-signature">Regards,<br>Hassan Ali<br>22K-4102, Batch 22</p>
+            <p id="compose-hint" class="send-all-hint" hidden>Write your question above to turn on Send.</p>
+            <div style="display:flex; gap: 12px; align-items:center; flex-wrap:wrap; margin-top: 16px;">
+              <button type="button" class="btn" id="btn-compose-send">${ICONS.send}<span>Send</span></button>
+              <button type="button" class="btn btn-secondary" id="btn-compose-discard"><span>Discard draft</span></button>
+              <a class="btn-link" href="${officeMailtoLink()}">Open in my own email app instead</a>
+            </div>
+          </form>
+        </div>
+      </section>`;
+    focusHeading('heading-compose');
+    const sub = document.getElementById('compose-subject');
+    const body = document.getElementById('compose-body');
+    const send = document.getElementById('btn-compose-send');
+    const hint = document.getElementById('compose-hint');
+    const sync = () => {
+      state.compose.subject = sub.value; state.compose.body = body.value; // the draft is kept if the student goes back
+      const empty = body.value.trim() === '';
+      send.disabled = empty; hint.hidden = !empty;
+    };
+    sub.addEventListener('input', sync); body.addEventListener('input', sync); sync();
+    document.getElementById('btn-back-faqs').addEventListener('click', e => { e.preventDefault(); renderStudentFaqScreen(); });
+    document.getElementById('btn-compose-discard').addEventListener('click', () => {
+      state.compose = { subject: 'Question from Hassan Ali (22K-4102)', body: '' };
+      renderStudentFaqScreen();
+      showFeedbackBanner('Draft discarded.', false);
+    });
+    send.addEventListener('click', () => {
+      if (send.disabled) return;
+      send.innerHTML = `<span class="spinner" aria-hidden="true"></span> Sending...`;
+      send.disabled = true;
+      setTimeout(() => { renderStudentSentScreen(); }, 600);
+    });
+  }
+
+  function renderStudentSentScreen() {
+    hideBanner();
+    state.activeScreen = 'student-sent'; onScreen('student-sent'); markNav('nav-student-faqs');
+    state.compose = { subject: 'Question from Hassan Ali (22K-4102)', body: '' };
+    dom.screenContainer.innerHTML = `
+      <section class="empty-card" aria-labelledby="heading-sent">
+        <div class="empty-icon" aria-hidden="true">${ICONS.check}</div>
+        <h1 id="heading-sent">Message sent</h1>
+        <p style="font-weight:700; margin: 6px 0;">Your question is on its way to the Academic Office.</p>
+        <p style="color: var(--muted); margin-bottom: 24px;">This is a simulated mail window, so nothing was really sent. A real message would go to ${OFFICE_EMAIL}.</p>
+        <div style="display:flex; gap: 12px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btn-sent-faqs"><span>Back to Campus FAQs</span></button>
+          <button type="button" class="btn btn-secondary" id="btn-sent-inquiries"><span>Go to My Inquiries</span></button>
+        </div>
+      </section>`;
+    focusHeading('heading-sent');
+    document.getElementById('btn-sent-faqs').addEventListener('click', () => renderStudentFaqScreen());
+    document.getElementById('btn-sent-inquiries').addEventListener('click', () => renderStudentPortalScreen());
+  }
+
   function renderStudentFaqScreen() {
     hideBanner(); // L-09
     state.activeScreen = 'student-faqs'; onScreen('student-faqs'); markNav('nav-student-faqs');
@@ -1630,20 +1799,24 @@
     const items = CAMPUS_FAQS.filter(f => !q || q.split(/\s+/).filter(Boolean).every(w => (f.q + ' ' + f.a).toLowerCase().indexOf(w) !== -1));
     dom.screenContainer.innerHTML = `
       <section aria-labelledby="heading-student-faqs">
-        <h1 id="heading-student-faqs" style="font-size: 26px; font-weight: 700; margin-bottom: 6px;">Campus FAQs</h1>
-        <p style="color: var(--muted); margin-bottom: 20px; font-size: 15px;">Quick answers to questions the Academic Office gets most. Check here before you send an email.</p>
+        <h1 id="heading-student-faqs" style="font-weight: 700; margin-bottom: 6px;">Campus FAQs</h1>
+        <p style="color: var(--muted); margin-bottom: 20px; font-size: var(--fs-body);">Quick answers to questions the Academic Office gets most. Check here before you send an email.</p>
         <div class="search-row">
           <label for="faq-search" class="search-label">Search the FAQs</label>
           <input type="search" id="faq-search" class="search-input" autocomplete="off" placeholder="For example: transcript" value="${state.faqQuery.replace(/"/g, '&quot;')}" aria-describedby="faq-status">
           <p id="faq-status" class="search-status" role="status">${items.length} of ${CAMPUS_FAQS.length} questions shown</p>
         </div>
         <div class="faq-list">
-          ${items.length === 0 ? '<p style="padding: 20px 0; color: var(--muted);">No question matches. Try a different word, or write to the Academic Office from your university email.</p>' : items.map(f => `
+          ${items.length === 0 ? `<div class="faq-no-match"><p>No question matches. Try a different word, or write to the Academic Office.</p>${officeMailButton()}</div>` : items.map(f => `
             <details class="faq-item"><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}
         </div>
-        <p style="color: var(--muted); font-size: 13px; margin-top: 18px;">Cannot find your answer? Write to the Academic Office from your university email. Sending new questions is not part of this prototype.</p>
+        <div class="faq-contact">
+          <p class="faq-contact-text"><strong>Cannot find your answer?</strong> Write to the Academic Office. Your name and roll number are filled in for you.</p>
+          ${officeMailButton()}
+        </div>
       </section>`;
     focusHeading('heading-student-faqs'); // L-13
+    document.querySelectorAll('.btn-compose').forEach(b => b.addEventListener('click', renderStudentComposeScreen));
     const fs = document.getElementById('faq-search');
     fs.addEventListener('input', () => {
       state.faqQuery = fs.value;
@@ -1664,13 +1837,13 @@
         <div class="empty-icon" aria-hidden="true">
           ${ICONS.check}
         </div>
-        <h1 id="heading-empty" style="font-size: 24px; font-weight: 700; margin-bottom: 6px;">
+        <h1 id="heading-empty" style="font-weight: 700; margin-bottom: 6px;">
           Waiting for your reply (0)
         </h1>
-        <p style="font-size: 18px; font-weight: 700; margin-bottom: 4px;">
+        <p style="font-size: var(--fs-h2); font-weight: 700; margin-bottom: 4px;">
           Nothing is waiting for a reply.
         </p>
-        <p style="color: var(--muted); margin-bottom: 24px; font-size: 14px;">
+        <p style="color: var(--muted); margin-bottom: 24px; font-size: var(--fs-sm);">
           Every student email has been answered or closed with an official reason.
         </p>
         <button type="button" class="btn" id="btn-reset-demo">
@@ -1700,6 +1873,14 @@
   function initEvents() {
     // Role switcher events
     document.getElementById('login-form').addEventListener('submit', attemptLogin);
+    document.getElementById('login-show').addEventListener('change', ev => { document.getElementById('login-pass').type = ev.target.checked ? 'text' : 'password'; });
+    // Landing: choosing a role fills in the username and moves to the password
+    document.querySelectorAll('[data-role-user]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('login-user').value = b.dataset.roleUser;
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-error').hidden = true;
+      document.getElementById('login-pass').focus();
+    }));
     const acctBtn = document.getElementById('btn-account');
     acctBtn.addEventListener('click', () => {
       const m = document.getElementById('account-menu');
@@ -1718,6 +1899,7 @@
     dom.navEmails.addEventListener('click', () => {
       hideBanner();
       state.activeFilter = 'all';
+      state.timeFilter = 'any';
       renderPendingScreen();
       toTop();
     });
