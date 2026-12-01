@@ -142,6 +142,7 @@
     activeFilter: 'all',
     timeFilter: 'any',
     helpOpen: false,
+    statusHelpOpen: false,
     compose: { subject: 'Question from Hassan Ali (22K-4102)', body: '' },
     searchQuery: '',
     studentQuery: '',
@@ -504,12 +505,19 @@
             <p id="student-search-status" class="search-status" role="status">${studentList.length} of ${state.studentInquiries.length} requests shown</p>
           </div>
 
-          <div class="legend" role="group" aria-label="What each status means">
-            <span class="legend-title">Key</span>
-            <span class="legend-item">${ICONS.circleDot}<span>Waiting: not opened yet</span></span>
-            <span class="legend-item">${ICONS.mailOpen}<span>Under review: opened, no reply yet</span></span>
-            <span class="legend-item">${ICONS.check}<span>Answered</span></span>
-            <span class="legend-item">${ICONS.cross}<span>Closed, with a reason</span></span>
+          <div class="filter-note-row" style="margin: 0 0 4px 0;">
+            <span style="font-size: var(--fs-xs); color: var(--muted);">What do the statuses mean?</span>
+            <button type="button" class="info-btn" id="btn-status-help" aria-expanded="${state.statusHelpOpen ? 'true' : 'false'}" aria-controls="status-help" aria-label="What do the statuses mean?">
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            </button>
+          </div>
+          <div class="tab-help" id="status-help" role="region" aria-label="What the statuses mean" ${state.statusHelpOpen ? '' : 'hidden'}>
+            <div class="tab-help-key" style="border-top: 0; margin-top: 0; padding-top: 0;">
+              <span class="legend-item">${ICONS.circleDot}<span>Waiting: not opened yet</span></span>
+              <span class="legend-item">${ICONS.mailOpen}<span>Under review: opened, no reply yet</span></span>
+              <span class="legend-item">${ICONS.check}<span>Answered</span></span>
+              <span class="legend-item">${ICONS.cross}<span>Closed, with a reason</span></span>
+            </div>
           </div>
 
           <div>
@@ -567,6 +575,12 @@
       focusHeading('heading-student-portal'); // L-13
     }
 
+    const stHelp = document.getElementById('btn-status-help');
+    if (stHelp) stHelp.addEventListener('click', () => {
+      state.statusHelpOpen = !state.statusHelpOpen;
+      document.getElementById('status-help').hidden = !state.statusHelpOpen;
+      stHelp.setAttribute('aria-expanded', String(state.statusHelpOpen));
+    });
     document.getElementById('btn-switch-to-office').addEventListener('click', () => showLogin('admin'));
 
     document.querySelectorAll('.btn-open-student-inquiry').forEach(btn => {
@@ -821,11 +835,11 @@
 
         <div class="filter-note-row">
           <p class="filter-note" id="filter-note">${{all: 'Every email still waiting', unread: 'Emails you have not opened yet', opened: 'Opened but not answered yet', urgent: 'Marked urgent, or the student wrote again', answered: 'You replied; kept here so it is never lost from view', closed: 'Closed with a reason, no reply sent'}[state.activeFilter]}${state.timeFilter !== 'any' ? ' \u00b7 received in the ' + timeLabel().toLowerCase() : ''}</p>
-          <button type="button" class="info-btn" id="btn-tab-help" aria-expanded="${state.helpOpen ? 'true' : 'false'}" aria-controls="tab-help" aria-label="What do these tabs mean?">
+          <button type="button" class="info-btn" id="btn-tab-help" aria-expanded="${state.helpOpen ? 'true' : 'false'}" aria-controls="tab-help" aria-label="What do the tabs and symbols mean?">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
           </button>
         </div>
-        <div class="tab-help" id="tab-help" role="region" aria-label="What the tabs mean" ${state.helpOpen ? '' : 'hidden'}>
+        <div class="tab-help" id="tab-help" role="region" aria-label="What the tabs and symbols mean" ${state.helpOpen ? '' : 'hidden'}>
           <dl>
             <div><dt>All</dt><dd>Every email still waiting</dd></div>
             <div><dt>Not opened</dt><dd>Emails you have not opened yet</dd></div>
@@ -834,14 +848,13 @@
             <div><dt>Answered</dt><dd>You replied; kept here so it is never lost from view</dd></div>
             <div><dt>Closed</dt><dd>Closed with a reason, no reply sent</dd></div>
           </dl>
-        </div>
-
-        <div class="legend" role="group" aria-label="Key to the list">
-          <span class="legend-title">Key</span>
-          <span class="legend-item"><span class="legend-bar" aria-hidden="true"></span>${ICONS.mailOpen}<span>Opened, no reply</span></span>
-          <span class="legend-item">${ICONS.circleDot}<span>Not opened</span></span>
-          <span class="legend-item">${ICONS.check}<span>Answered</span></span>
-          <span class="legend-item">${ICONS.cross}<span>Closed with a reason</span></span>
+          <div class="tab-help-key" role="group" aria-label="Key to the list">
+            <span class="legend-title">Key</span>
+            <span class="legend-item"><span class="legend-bar" aria-hidden="true"></span>${ICONS.mailOpen}<span>Opened, no reply</span></span>
+            <span class="legend-item">${ICONS.circleDot}<span>Not opened</span></span>
+            <span class="legend-item">${ICONS.check}<span>Answered</span></span>
+            <span class="legend-item">${ICONS.cross}<span>Closed with a reason</span></span>
+          </div>
         </div>
 
         <!-- Repeated questions: one slim strip, so the emails you owe stay at the top of the screen -->

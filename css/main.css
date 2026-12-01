@@ -1294,3 +1294,6 @@ body.easy-read p, body.easy-read small, body.easy-read .email-meta-info { line-h
 .mail-row { display: flex; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--divider); font-size: var(--fs-body); }
 .mail-row-label { width: 56px; color: var(--muted); font-weight: 700; }
 .mail-signature { margin: 4px 0 0 0; color: var(--ink-secondary); font-size: var(--fs-sm); }
+
+.tab-help-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider); font-size: var(--fs-xs); }
+.tab-help-key .legend-item { display: inline-flex; align-items: center; gap: 6px; }
