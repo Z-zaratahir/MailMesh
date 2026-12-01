@@ -254,6 +254,48 @@ Due to my fractured right foot, I am currently on crutches. Could you please ens
 Medical report attached.
 
 Omer Saeed`
+  },
+  {
+    id: 13,
+    subject: "Transcript attestation for scholarship renewal",
+    student: "Rabia Anwar",
+    rollNo: "21K-3370",
+    batch: "Batch 21",
+    received: "5 months ago",
+    semester: "Spring 2026",
+    opened: true,
+    status: "Opened, no reply",
+    statusClass: "opened",
+    statusIcon: "■",
+    urgent: false,
+    content: `Dear Academic Office,
+
+I need my transcript attested for my scholarship renewal. I submitted the request form at the Registrar window, but I have not heard back since.
+
+Could you please confirm whether it has been processed?
+
+Thank you,
+Rabia Anwar`
+  },
+  {
+    id: 14,
+    subject: "Grade correction in CS201 final exam",
+    student: "Talha Mehmood",
+    rollNo: "22K-2744",
+    batch: "Batch 22",
+    received: "4 months ago",
+    semester: "Spring 2026",
+    opened: false,
+    status: "Not opened",
+    statusClass: "unopened",
+    statusIcon: "○",
+    urgent: false,
+    content: `Dear Academic Office,
+
+My CS201 final exam grade appears as 52 on the portal, but my marked paper showed 62. The instructor has asked me to raise this with your office so the record can be corrected.
+
+Regards,
+Talha Mehmood`
   }
 ];
 

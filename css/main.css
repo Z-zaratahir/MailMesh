@@ -72,7 +72,7 @@
   --fs-h2: 18px;   /* section / card title */
   --fs-body: 15px; /* normal text */
   --fs-sm: 14px;   /* secondary text */
-  --fs-xs: 13px;   /* notes, badges */
+  --fs-xs: 14px;   /* notes, badges */
 }
 
 *, *::before, *::after {
@@ -333,7 +333,7 @@ body {
 
 /* Sidebar Navigation */
 .app-nav {
-  width: 250px;
+  width: 270px;
   background-color: var(--white);
   border-right: 2px solid var(--divider);
   padding: 24px 16px;
@@ -548,7 +548,7 @@ body {
    ========================================================================== */
 .filter-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 24px;
 }
@@ -559,7 +559,7 @@ body {
   font-size: var(--fs-sm);
   font-weight: 700;
   min-height: var(--target-min); /* 44px */
-  padding: 6px 16px;
+  padding: 6px 12px;
   border-radius: var(--radius-pill);
   border: 2px solid var(--muted);
   background-color: var(--white);
@@ -596,7 +596,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.55);
 }
 
-/* I-18: the selected filter is also underlined, not only filled */
+/* I-18: the selected filter is also underlined, not only filled (shape cue, not colour alone) */
 @media (forced-colors: active) {
   .filter-btn[aria-pressed="true"] .filter-top > span:not(.badge) {
     text-decoration: underline;
@@ -1013,7 +1013,7 @@ body.easy-read p, body.easy-read small, body.easy-read .email-meta-info { line-h
 
 /* Themed dropdown (sort) */
 .dd { position: relative; }
-.dd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 220px; min-height: var(--target-min); padding: 8px 14px; font: inherit; font-size: var(--fs-body); font-weight: 700; color: var(--ink); background: var(--white); border: 2px solid var(--muted); border-radius: var(--radius-sm); cursor: pointer; }
+.dd-btn { display: inline-flex; white-space: nowrap; align-items: center; justify-content: space-between; gap: 12px; min-width: 220px; min-height: var(--target-min); padding: 8px 14px; font: inherit; font-size: var(--fs-body); font-weight: 700; color: var(--ink); background: var(--white); border: 2px solid var(--muted); border-radius: var(--radius-sm); cursor: pointer; }
 .dd-btn:hover { border-color: var(--moss); }
 .dd-btn:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
 .dd-list { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; min-width: 220px; margin: 0; padding: 6px; list-style: none; background: var(--white); border: 2px solid var(--moss); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
@@ -1110,7 +1110,7 @@ body.easy-read p, body.easy-read small, body.easy-read .email-meta-info { line-h
   display: inline-block;
   background: var(--moss);
   color: var(--white);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   padding: 4px 12px;
   border-radius: var(--radius-pill);

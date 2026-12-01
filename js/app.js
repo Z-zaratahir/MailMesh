@@ -28,6 +28,7 @@
     back: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>`,
     send: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
     user: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
+    plus: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>`,
     clear: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"></path></svg>`
   };
 
@@ -690,6 +691,7 @@
   function ageHours(e) {
     const r = String(e.received || '').toLowerCase();
     let m = r.match(/(\d+)\s*day/); if (m) return parseInt(m[1], 10) * 24;
+    m = r.match(/(\d+)\s*month/); if (m) return parseInt(m[1], 10) * 24 * 30;
     if (r.indexOf('yesterday') !== -1) return 30;
     m = r.match(/(\d+)\s*hour/); if (m) return parseInt(m[1], 10);
     m = r.match(/(\d+):(\d+)\s*(am|pm)/);
@@ -697,15 +699,20 @@
     return 0.1;
   }
   // Time filter ("Received"): how recent an email must be to be listed
+  const CURRENT_SEMESTER = 'Fall 2026';
   const TIME_OPTIONS = [
-    { value: 'any', label: 'Any time', hours: Infinity },
-    { value: '24', label: 'Last 24 hours', hours: 24 },
-    { value: '72', label: 'Last 3 days', hours: 72 },
-    { value: '168', label: 'Last 7 days', hours: 168 }
+    { value: 'any', label: 'Any time', hours: Infinity, note: '' },
+    { value: '24', label: 'Last 24 hours', hours: 24, note: 'received in the last 24 hours' },
+    { value: '72', label: 'Last 3 days', hours: 72, note: 'received in the last 3 days' },
+    { value: '168', label: 'Last 7 days', hours: 168, note: 'received in the last 7 days' },
+    { value: 'fall', label: 'This semester (Fall 2026)', semester: 'Fall 2026', note: 'received this semester (Fall 2026)' },
+    { value: 'spring', label: 'Previous semester (Spring 2026)', semester: 'Spring 2026', note: 'received last semester (Spring 2026)' }
   ];
   function timeLabel() { return (TIME_OPTIONS.find(o => o.value === state.timeFilter) || TIME_OPTIONS[0]).label; }
+  function semesterOf(e) { return e.semester || CURRENT_SEMESTER; }
   function inTime(e) {
     const o = TIME_OPTIONS.find(t => t.value === state.timeFilter) || TIME_OPTIONS[0];
+    if (o.semester) return semesterOf(e) === o.semester;
     return ageHours(e) <= o.hours;
   }
   // Opened emails with no reply are what the officer owes, so they are listed first;
@@ -766,7 +773,7 @@
           Waiting for your reply (${state.emails.length})
         </h1>
         <p style="color: var(--muted); margin-bottom: 24px; font-size: var(--fs-body);">
-          <strong style="color: var(--ink);">${openedCount}</strong> of these you have already opened (marked with a thick bar on the left). Opened ones are listed first, then ${state.sort === 'wait' ? 'the longest waiting' : 'the newest'}.
+          <strong style="color: var(--ink);">${openedCount}</strong> of these you have already opened (marked with a thick bar on the left). Opened ones are listed first, then ${state.sort === 'wait' ? 'the longest waiting' : 'the newest'}. ${groupedCount} are repeated questions, grouped below.
         </p>
 
         <!-- L-18: search -->
@@ -834,7 +841,7 @@
         </div>
 
         <div class="filter-note-row">
-          <p class="filter-note" id="filter-note">${{all: 'Every email still waiting', unread: 'Emails you have not opened yet', opened: 'Opened but not answered yet', urgent: 'Marked urgent, or the student wrote again', answered: 'You replied; kept here so it is never lost from view', closed: 'Closed with a reason, no reply sent'}[state.activeFilter]}${state.timeFilter !== 'any' ? ' \u00b7 received in the ' + timeLabel().toLowerCase() : ''}</p>
+          <p class="filter-note" id="filter-note">${{all: 'Every email still waiting', unread: 'Emails you have not opened yet', opened: 'Opened but not answered yet', urgent: 'Marked urgent, or the student wrote again', answered: 'You replied; kept here so it is never lost from view', closed: 'Closed with a reason, no reply sent'}[state.activeFilter]}${state.timeFilter !== 'any' ? ' \u00b7 ' + (TIME_OPTIONS.find(o => o.value === state.timeFilter) || TIME_OPTIONS[0]).note : ''}</p>
           <button type="button" class="info-btn" id="btn-tab-help" aria-expanded="${state.helpOpen ? 'true' : 'false'}" aria-controls="tab-help" aria-label="What do the tabs and symbols mean?">
             <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
           </button>
@@ -850,11 +857,12 @@
           </dl>
           <div class="tab-help-key" role="group" aria-label="Key to the list">
             <span class="legend-title">Key</span>
-            <span class="legend-item"><span class="legend-bar" aria-hidden="true"></span>${ICONS.mailOpen}<span>Opened, no reply</span></span>
+            <span class="legend-item"><span class="legend-bar" aria-hidden="true"></span>${ICONS.mailOpen}<span>Opened, no reply (thick bar)</span></span>
             <span class="legend-item">${ICONS.circleDot}<span>Not opened</span></span>
             <span class="legend-item">${ICONS.check}<span>Answered</span></span>
             <span class="legend-item">${ICONS.cross}<span>Closed with a reason</span></span>
           </div>
+        </div>
         </div>
 
         <!-- Repeated questions: one slim strip, so the emails you owe stay at the top of the screen -->
@@ -879,7 +887,7 @@
                 </div>
                 <div class="email-meta-info">
                   ${ICONS.user}
-                  <span>${e.student} (${e.rollNo}) &bull; ${e.batch} &bull; ${e.received}</span>
+                  <span>${e.student} (${e.rollNo}) &bull; ${e.batch} &bull; ${e.received}${e.semester ? ' &bull; ' + e.semester : ''}</span>
                 </div>
               </div>
 
@@ -1150,7 +1158,7 @@
                 Your reply
               </label>
               <button type="button" class="btn-link" id="btn-toggle-draft" style="font-size: var(--fs-xs); text-decoration: underline;">
-                ${ICONS.clear}
+                ${ICONS.plus}
                 <span>Insert suggested reply</span>
               </button>
             </div>
