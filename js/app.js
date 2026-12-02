@@ -223,11 +223,14 @@
 
   // --- PRELOADER ---
   function initPreloader() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Envelope intro: appear → flap opens → letter rises → zoom into the envelope (~2.4s)
     setTimeout(() => {
       if (dom.preloader) {
         dom.preloader.classList.add('loaded');
+        setTimeout(() => dom.preloader.remove(), 700);
       }
-    }, 450);
+    }, reduced ? 600 : 2350);
   }
 
   // Groups are derived from the emails that are still waiting and still tagged

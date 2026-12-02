@@ -15,10 +15,22 @@
 <body class="logged-out">
 
   <!-- Smooth Application Preloader -->
-  <div id="preloader" role="status" aria-live="polite" aria-label="Loading MailMesh workspace">
-    <div class="preloader-icon-box" aria-hidden="true">M</div>
-    <div class="preloader-spinner" aria-hidden="true"></div>
-    <div style="font-size: var(--fs-sm); letter-spacing: 0.02em;">Loading workspace&hellip;</div>
+  <div id="preloader" role="status" aria-label="Loading MailMesh">
+    <div class="pl-glow" aria-hidden="true"></div>
+    <div class="pl-stage" aria-hidden="true">
+      <div class="pl-envelope">
+        <div class="pl-back"></div>
+        <div class="pl-letter">
+          <span></span><span></span><span class="short"></span>
+        </div>
+        <div class="pl-front"></div>
+        <div class="pl-flap"></div>
+      </div>
+    </div>
+    <div class="pl-brand" aria-hidden="true">
+      <div class="pl-wordmark">MailMesh</div>
+      <div class="pl-tagline">Every inquiry, answered.</div>
+    </div>
   </div>
 
   <!-- Accessible Skip Link -->
